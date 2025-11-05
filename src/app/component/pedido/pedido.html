@@ -50,11 +50,11 @@
   <h1 class="header__title">PEDIDO</h1>
   
   <div class="header__actions">
-    <button class="cart-btn" aria-label="Carrinho">
+    <button class="cart-btn" type="button" aria-label="Carrinho" (click)="goTo('/pedido/carrinho')">
       <svg viewBox="0 0 24 24"><path d="M6 6h15l-1.2 8.4a2 2 0 0 1-2 1.6H8.6a2 2 0 0 1-2-1.6L5 4H3"
         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span>CARRINHO</span>
-      <b class="cart-badge">3</b>
+      <b class="cart-badge">{{ cartCount() }}</b>
     </button>
 
     <button class="icon-btn" aria-label="Configurações">
@@ -69,20 +69,14 @@
     <section class="search">
   <div class="search__left">
     <div class="search__box">
-      <input type="text" placeholder="Buscar produtos, código ou categorias..." />
-      <button class="search__btn" aria-label="Buscar">
+      <input type="text" placeholder="Buscar produtos, código ou categorias..." [formControl]="searchControl" />
+      <button class="search__btn" type="button" aria-label="Limpar busca" (click)="searchControl.setValue('')" [disabled]="!searchControl.value">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20L17 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
     </div>
 
-    <button class="filters__btn" aria-label="Filtros">
-      <svg viewBox="0 0 24 24"><path d="M3 6h18M6 12h12M10 18h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-    </button>
-
     <div class="chips">
-      <button class="chip chip--on">ativos</button>
-      <button class="chip">cx</button>
-      <button class="chip">picolé</button>
+      <span class="chip chip--on">ativos</span>
     </div>
   </div>
 </section>
@@ -93,23 +87,28 @@
     <!-- ====== LISTA DE PRODUTOS ====== -->
     <!-- ====== LISTA DE PRODUTOS ====== -->
 <section class="list">
-  <!-- Linha 1 -->
-  <div class="row">
+  <p class="error" *ngIf="error()">{{ error() }}</p>
+  <p class="hint" *ngIf="!loading() && !error() && products().length === 0">
+    Nenhum produto encontrado para o filtro atual.
+  </p>
+
+  <div class="row" *ngFor="let produto of products(); trackBy: trackById">
     <article class="card">
       <img class="card__img" src="https://images.unsplash.com/photo-1490474418585-ba9bad8fd0ea?w=400&q=80" alt="Produto"/>
       <div class="card__body">
-        <h3 class="card__title">Lorem ipsum dolor sit amet consectetur adipiscing elit quisque</h3>
-        <p class="card__meta">Código: 14</p>
-        <p class="card__meta">Preço: R$ 19,90</p>
-        <p class="card__meta">Unidade: cx</p>
+        <h3 class="card__title">{{ produto.name }}</h3>
+        <p class="card__meta">Código: {{ produto.sku || (produto.id | slice:0:6) }}</p>
+        <p class="card__meta">Preço: {{ produto.price | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</p>
+        <p class="card__meta">Unidade: {{ produto.unit || 'un' }}</p>
+        <p class="card__meta">Estoque: {{ produto.currentQty }}</p>
       </div>
       <div class="card__actions">
         <div class="stepper">
-          <button aria-label="Diminuir">−</button>
-          <span class="qty">23</span>
-          <button aria-label="Aumentar">+</button>
+          <button type="button" aria-label="Diminuir" (click)="decrement(produto.id)">−</button>
+          <span class="qty">{{ quantityFor(produto.id) }}</span>
+          <button type="button" aria-label="Aumentar" (click)="increment(produto.id)">+</button>
         </div>
-        <button class="cart-icon" aria-label="Adicionar ao carrinho">
+        <button class="cart-icon" type="button" aria-label="Adicionar ao carrinho" (click)="addToCart(produto.id)">
           <svg viewBox="0 0 24 24"><path d="M6 6h15l-1.2 8.4a2 2 0 0 1-2 1.6H8.6a2 2 0 0 1-2-1.6L5 4H3"
                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
@@ -117,50 +116,17 @@
     </article>
   </div>
 
-  <!-- Linha 2 -->
-  <div class="row">
-    <article class="card">
-      <img class="card__img" src="https://images.unsplash.com/photo-1605979252870-c8b8e1d2df9c?w=400&q=80" alt="Produto"/>
+  <div class="row" *ngIf="loading()">
+    <article class="card skeleton">
+      <div class="card__img shimmer"></div>
       <div class="card__body">
-        <h3 class="card__title">Lorem ipsum dolor sit amet consectetur adipiscing elit quisque</h3>
-        <p class="card__meta">Código: 14</p>
-        <p class="card__meta">Preço: R$ 19,90</p>
-        <p class="card__meta">Unidade: cx</p>
+        <h3 class="card__title shimmer"></h3>
+        <p class="card__meta shimmer"></p>
+        <p class="card__meta shimmer"></p>
       </div>
       <div class="card__actions">
-        <div class="stepper">
-          <button aria-label="Diminuir">−</button>
-          <span class="qty">12</span>
-          <button aria-label="Aumentar">+</button>
-        </div>
-        <button class="cart-icon" aria-label="Adicionar ao carrinho">
-          <svg viewBox="0 0 24 24"><path d="M6 6h15l-1.2 8.4a2 2 0 0 1-2 1.6H8.6a2 2 0 0 1-2-1.6L5 4H3"
-                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-      </div>
-    </article>
-  </div>
-
-  <!-- Linha 3 -->
-  <div class="row">
-    <article class="card">
-      <img class="card__img" src="https://images.unsplash.com/photo-1582106245687-37a5b19f3b84?w=400&q=80" alt="Produto"/>
-      <div class="card__body">
-        <h3 class="card__title">Lorem ipsum dolor sit amet consectetur adipiscing elit quisque</h3>
-        <p class="card__meta">Código: 14</p>
-        <p class="card__meta">Preço: R$ 19,90</p>
-        <p class="card__meta">Unidade: cx</p>
-      </div>
-      <div class="card__actions">
-        <div class="stepper">
-          <button aria-label="Diminuir">−</button>
-          <span class="qty">23</span>
-          <button aria-label="Aumentar">+</button>
-        </div>
-        <button class="cart-icon" aria-label="Adicionar ao carrinho">
-          <svg viewBox="0 0 24 24"><path d="M6 6h15l-1.2 8.4a2 2 0 0 1-2 1.6H8.6a2 2 0 0 1-2-1.6L5 4H3"
-                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
+        <div class="stepper shimmer"></div>
+        <div class="cart-icon shimmer"></div>
       </div>
     </article>
   </div>
@@ -174,5 +140,3 @@
 <button class="backdrop" (click)="closeSidebar()" aria-label="Fechar menu"></button>
 <button *ngIf="sidebarOpen" class="backdrop"
         (click)="sidebarOpen = false" aria-label="Fechar menu"></button>
-
-

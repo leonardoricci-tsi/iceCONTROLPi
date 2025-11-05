@@ -1,93 +1,152 @@
-<!-- === BARRA SUPERIOR (TOPO) === -->
-<header class="topbar">
-  <!-- Ícone do menu lateral -->
-  <button class="icon-btn" aria-label="Abrir menu">
-    <span class="material-symbols-rounded" aria-hidden="true">menu</span>
-  </button>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar__brand">Sistema B2B</div>
+    <nav class="sidebar__nav" aria-label="Principal">
+      <a routerLink="/categoria" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" class="nav-item">
+        <span class="icon material-symbols-rounded" aria-hidden="true">grid_view</span>
+        <span>categoria</span>
+      </a>
+      <a routerLink="/venda" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" class="nav-item">
+        <span class="icon material-symbols-rounded" aria-hidden="true">description</span>
+        <span>vendas</span>
+      </a>
+      <a routerLink="/cliente" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" class="nav-item">
+        <span class="icon material-symbols-rounded" aria-hidden="true">group</span>
+        <span>clientes</span>
+      </a>
+      <a routerLink="/produtos" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" class="nav-item">
+        <span class="icon material-symbols-rounded" aria-hidden="true">inventory_2</span>
+        <span>produtos</span>
+      </a>
+      <a routerLink="/pedido" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" class="nav-item">
+        <span class="icon material-symbols-rounded" aria-hidden="true">shopping_cart</span>
+        <span>pedido</span>
+      </a>
+    </nav>
+  </aside>
 
-  <!-- Título da página -->
-  <h1>CLIENTES</h1>
+  <div class="main-area">
+    <div class="page-shell">
+      <header class="page-header">
+        <h1>CLIENTES</h1>
+        <div class="page-header__actions">
+          <button class="btn-primary" type="button" (click)="toggleCreateForm()">
+            {{ showCreate() ? 'FECHAR' : 'NOVO CLIENTE' }}
+          </button>
+          <button class="icon-btn" type="button" aria-label="Configurações">
+            <span class="material-symbols-rounded" aria-hidden="true">settings</span>
+          </button>
+          <button class="icon-btn" type="button" aria-label="Perfil">
+            <span class="material-symbols-rounded" aria-hidden="true">person</span>
+          </button>
+        </div>
+      </header>
 
-  <!-- Ícones à direita (configurações e perfil) -->
-  <div class="top-actions">
-    <button class="icon-btn" aria-label="Configurações">
-      <span class="material-symbols-rounded" aria-hidden="true">settings</span>
-    </button>
-    <button class="icon-btn" aria-label="Conta">
-      <span class="material-symbols-rounded" aria-hidden="true">person</span>
-    </button>
+      <section class="toolbar">
+        <div class="search-box" role="search">
+          <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 21l-4.35-4.35M10.5 18A7.5 7.5 0 1 1 10.5 3a7.5 7.5 0 0 1 0 15Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          <input
+            type="search"
+            placeholder="Buscar clientes"
+            aria-label="Buscar clientes"
+            [formControl]="searchControl" />
+          <button class="clear-btn" type="button" aria-label="Limpar busca" (click)="searchControl.setValue('')" [disabled]="!searchControl.value">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6l-12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <section class="create-card" *ngIf="showCreate()">
+        <form class="create-form" [formGroup]="createForm" (ngSubmit)="createCustomer()">
+          <div class="form-grid">
+            <label>
+              <span>Nome completo *</span>
+              <input type="text" formControlName="name" placeholder="Ex.: Maria da Silva" />
+              <small *ngIf="createForm.controls.name.invalid && createForm.controls.name.touched">Informe ao menos 3 caracteres.</small>
+            </label>
+            <label>
+              <span>CPF/CNPJ *</span>
+              <input type="text" formControlName="document" placeholder="Somente números" />
+              <small *ngIf="createForm.controls.document.invalid && createForm.controls.document.touched">Documento obrigatório.</small>
+            </label>
+            <label>
+              <span>E-mail</span>
+              <input type="email" formControlName="email" placeholder="email@cliente.com" />
+            </label>
+            <label>
+              <span>Telefone</span>
+              <input type="tel" formControlName="phone" placeholder="(00) 00000-0000" />
+            </label>
+            <label class="full">
+              <span>Endereço</span>
+              <input type="text" formControlName="address" placeholder="Rua / Avenida" />
+            </label>
+            <label>
+              <span>Cidade</span>
+              <input type="text" formControlName="city" />
+            </label>
+            <label>
+              <span>UF</span>
+              <input type="text" maxlength="2" formControlName="state" />
+            </label>
+            <label>
+              <span>CEP</span>
+              <input type="text" formControlName="zipcode" placeholder="00000-000" />
+            </label>
+          </div>
+
+          <button class="btn-primary" type="submit" [disabled]="!canCreate()">
+            {{ creating() ? 'salvando...' : 'Salvar cliente' }}
+          </button>
+        </form>
+      </section>
+
+      <section class="table-card" aria-label="Lista de clientes">
+        <p class="error" *ngIf="error()">{{ error() }}</p>
+        <p class="hint" *ngIf="!loading() && !error() && customers().length === 0">Nenhum cliente encontrado.</p>
+
+        <div class="table-wrapper" *ngIf="customers().length > 0 || loading()">
+          <table>
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Cliente</th>
+                <th>CPF/CNPJ</th>
+                <th>E-mail</th>
+                <th aria-label="Ações"></th>
+              </tr>
+            </thead>
+            <tbody>
+              <ng-container *ngIf="loading(); else customerRows">
+                <tr class="skeleton-row" *ngFor="let _ of [1,2,3,4]">
+                  <td><div class="skeleton-cell"></div></td>
+                  <td><div class="skeleton-cell"></div></td>
+                  <td><div class="skeleton-cell"></div></td>
+                  <td><div class="skeleton-cell"></div></td>
+                  <td><div class="skeleton-cell"></div></td>
+                </tr>
+              </ng-container>
+              <ng-template #customerRows>
+                <tr *ngFor="let cliente of customers(); trackBy: trackById">
+                  <td>{{ cliente.id | slice:0:6 }}</td>
+                  <td>{{ cliente.name }}</td>
+                  <td>{{ cliente.document }}</td>
+                  <td>{{ cliente.email || '—' }}</td>
+                  <td class="actions">
+                    <button class="icon-btn ghost" type="button" aria-label="Mais opções">
+                      <span class="material-symbols-rounded" aria-hidden="true">more_vert</span>
+                    </button>
+                  </td>
+                </tr>
+              </ng-template>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
   </div>
-</header>
-
-<!-- === CONTEÚDO PRINCIPAL === -->
-<main class="page" role="main">
-  <!-- Botão principal para adicionar um novo cliente -->
-  <button class="primary-btn" type="button">NOVO CLIENTE</button>
-
-  <!-- Campo de busca de clientes -->
-  <label class="search" role="search" aria-label="Buscar cliente">
-    <span class="material-symbols-rounded" aria-hidden="true">search</span>
-    <input type="search" placeholder="Buscar cliente" />
-  </label>
-
-  <!-- === LISTA DE CLIENTES (CARDS) === -->
-  <section class="cards" aria-label="Lista de clientes">
-    <!-- CARD DE CLIENTE -->
-    <article class="card" tabindex="0">
-      <div class="card-head">
-        <span class="chip">Cliente</span>
-        <button class="icon-btn" aria-label="Mais opções">
-          <!-- no mockup é horizontal -->
-          <span class="material-symbols-rounded" aria-hidden="true">more_horiz</span>
-        </button>
-      </div>
-
-      <h2 class="name">José Ricardo Flor</h2>
-
-      <div class="row two-col">
-        <div>
-          <span class="label">Código</span>
-          <span class="value">14695</span>
-        </div>
-        <div class="right">
-          <span class="label">CPF/CNPJ</span>
-          <span class="value">12345678909</span>
-        </div>
-      </div>
-
-      <div class="row">
-        <span class="label">E-mail</span>
-        <span class="value">joiazinho123@gmail.com</span>
-      </div>
-    </article>
-
-    <!-- Segundo card (exemplo) -->
-    <article class="card" tabindex="0">
-      <div class="card-head">
-        <span class="chip">Cliente</span>
-        <button class="icon-btn" aria-label="Mais opções">
-          <span class="material-symbols-rounded" aria-hidden="true">more_horiz</span>
-        </button>
-      </div>
-
-      <h2 class="name">José Ricardo Flor</h2>
-
-      <div class="row two-col">
-        <div>
-          <span class="label">Código</span>
-          <span class="value">14695</span>
-        </div>
-        <div class="right">
-          <span class="label">CPF/CNPJ</span>
-          <span class="value">12345678909</span>
-        </div>
-      </div>
-
-      <div class="row">
-        <span class="label">E-mail</span>
-        <span class="value">joiazinho123@gmail.com</span>
-      </div>
-    </article>
-  </section>
-</main>
-
+</div>

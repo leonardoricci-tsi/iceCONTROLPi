@@ -1,159 +1,271 @@
-<!-- NOVO PEDIDO (Carrinho) -->
-<div class="page">
-  <!-- Header -->
-  <header class="topbar">
-    <!-- Ícone hambúrguer (mobile) -->
-    <button class="icon-btn ghost mobile-only" aria-label="Abrir menu" (click)="onOpenMenu?.()">
-      <svg viewBox="0 0 24 24">
-        <path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-      </svg>
-    </button>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar__brand">Sistema B2B</div>
+    <nav class="sidebar__nav" aria-label="Principal">
+      <a routerLink="/categoria" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" class="nav-item">
+        <span class="icon material-symbols-rounded" aria-hidden="true">grid_view</span>
+        <span>categoria</span>
+      </a>
+      <a routerLink="/venda" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" class="nav-item">
+        <span class="icon material-symbols-rounded" aria-hidden="true">description</span>
+        <span>vendas</span>
+      </a>
+      <a routerLink="/cliente" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" class="nav-item">
+        <span class="icon material-symbols-rounded" aria-hidden="true">group</span>
+        <span>clientes</span>
+      </a>
+      <a routerLink="/produtos" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" class="nav-item">
+        <span class="icon material-symbols-rounded" aria-hidden="true">inventory_2</span>
+        <span>produtos</span>
+      </a>
+      <a routerLink="/pedido" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" class="nav-item">
+        <span class="icon material-symbols-rounded" aria-hidden="true">shopping_cart</span>
+        <span>pedido</span>
+      </a>
+    </nav>
+  </aside>
 
-    <h1>NOVO PEDIDO</h1>
-    <button class="btn btn-primary" type="button">
-      INCLUIR PEDIDO
-    </button>
-  </header>
+  <div class="main-area">
+    <form class="cart-form" [formGroup]="orderForm" (ngSubmit)="submitOrder()">
+      <header class="page-header">
+        <h1>NOVO PEDIDO</h1>
+        <button class="btn btn-primary" type="submit" [disabled]="submitting()">
+          {{ submitting() ? 'salvando...' : 'INCLUIR PEDIDO' }}
+        </button>
+      </header>
 
-  <main class="content">
+      <section class="card">
+        <header class="section-head">
+          <h2>Informações do cliente</h2>
+        </header>
 
-    <!-- Bloco 1: Informações do cliente -->
-    <section class="card block-client">
-      <div class="card__header">
-        <h2>Informações do cliente</h2>
-      </div>
+        <label class="field full">
+          <span>Nome do cliente</span>
+          <div class="input-icon">
+            <span class="material-symbols-rounded" aria-hidden="true">search</span>
+            <select formControlName="customerId">
+              <option value="">Selecione um cliente...</option>
+              <option *ngFor="let cliente of customers()" [value]="cliente.id">
+                {{ cliente.name }} — {{ cliente.document }}
+              </option>
+            </select>
+          </div>
+        </label>
 
-      <!-- Campo de busca -->
-      <div class="field search">
-        <label for="clienteBusca">Nome do cliente</label>
-        <div class="search__wrap">
-          <input id="clienteBusca" type="text" placeholder="Pesquisar cliente..." />
-          <span class="icon">
-            <svg viewBox="0 0 24 24">
-              <path d="M21 21l-4.3-4.3M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15z"
-                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-            </svg>
-          </span>
+        <ng-container *ngIf="selectedCustomer() as cliente">
+          <div class="client-grid">
+            <label class="field">
+              <span>Telefone</span>
+              <input type="text" [value]="cliente.phone || ''" readonly />
+            </label>
+            <label class="field">
+              <span>Celular</span>
+              <input type="text" placeholder="—" disabled />
+            </label>
+            <label class="field">
+              <span>Celular 2</span>
+              <input type="text" placeholder="—" disabled />
+            </label>
+            <label class="field">
+              <span>Cód</span>
+              <input type="text" [value]="cliente.id | slice:0:6" readonly />
+            </label>
+
+            <label class="field span-2">
+              <span>Logradouro</span>
+              <input type="text" [value]="cliente.address || ''" readonly />
+            </label>
+            <label class="field">
+              <span>CEP</span>
+              <input type="text" [value]="cliente.zipcode || ''" readonly />
+            </label>
+            <label class="field">
+              <span>Num</span>
+              <input type="text" placeholder="—" disabled />
+            </label>
+
+            <label class="field">
+              <span>Bairro</span>
+              <input type="text" placeholder="—" disabled />
+            </label>
+            <label class="field">
+              <span>Cidade</span>
+              <input type="text" [value]="cliente.city || ''" readonly />
+            </label>
+            <label class="field">
+              <span>UF</span>
+              <input type="text" maxlength="2" [value]="cliente.state || ''" readonly />
+            </label>
+            <label class="field">
+              <span>Comp</span>
+              <input type="text" placeholder="—" disabled />
+            </label>
+
+            <label class="field">
+              <span>E-mail</span>
+              <input type="email" [value]="cliente.email || ''" readonly />
+            </label>
+            <label class="field">
+              <span>CPF/CNPJ</span>
+              <input type="text" [value]="cliente.document" readonly />
+            </label>
+            <label class="field span-2">
+              <span>E-mail</span>
+              <div class="input-icon">
+                <span class="material-symbols-rounded" aria-hidden="true">search</span>
+                <input type="email" placeholder="Adicionar outro e-mail" disabled />
+              </div>
+            </label>
+          </div>
+        </ng-container>
+
+        <p class="hint" *ngIf="!loading() && customers().length === 0">
+          Cadastre um cliente antes de criar o pedido.
+        </p>
+        <p class="hint" *ngIf="loading()">Carregando clientes...</p>
+      </section>
+
+      <section class="card" formArrayName="items">
+        <header class="section-head">
+          <h2>Itens do pedido</h2>
+        </header>
+
+        <div class="item-list">
+          <article class="item-card" *ngFor="let item of itemsControls; let i = index" [formGroupName]="i">
+            <header class="item-head">
+              <span class="idx">{{ i + 1 }}</span>
+              <button class="icon-btn danger" type="button" aria-label="Remover item" (click)="removeItem(i)">
+                <span class="material-symbols-rounded" aria-hidden="true">delete</span>
+              </button>
+            </header>
+
+            <div class="item-grid">
+              <label class="field span-2">
+                <span>Descrição</span>
+                <div class="input-icon">
+                  <span class="material-symbols-rounded" aria-hidden="true">search</span>
+                  <select formControlName="productId" (change)="onProductChange(i)">
+                    <option value="">Selecione um produto</option>
+                    <option *ngFor="let produto of products()" [value]="produto.id">
+                      {{ produto.name }}
+                    </option>
+                  </select>
+                </div>
+              </label>
+
+              <label class="field">
+                <span>Sku</span>
+                <input type="text" [value]="productFor(item)?.sku || ''" readonly />
+              </label>
+
+              <label class="field">
+                <span>Qtd</span>
+                <div class="stepper">
+                  <button type="button" aria-label="Diminuir" (click)="decrementQty(i)">−</button>
+                  <input type="number" min="1" formControlName="qty" />
+                  <button type="button" aria-label="Aumentar" (click)="incrementQty(i)">+</button>
+                </div>
+              </label>
+
+              <label class="field">
+                <span>Preço lista</span>
+                <input type="text" [value]="(productFor(item)?.price ?? 0) | number:'1.2-2'" readonly />
+              </label>
+
+              <label class="field">
+                <span>Desc (%)</span>
+                <input type="number" min="0" max="100" formControlName="discount" (input)="onDiscountChange(i)" />
+              </label>
+
+              <label class="field">
+                <span>Preço un.</span>
+                <input type="number" step="0.01" min="0" formControlName="price" />
+              </label>
+
+              <label class="field">
+                <span>Preço total</span>
+                <input type="text" [value]="lineTotal(item) | number:'1.2-2'" readonly />
+              </label>
+            </div>
+          </article>
         </div>
-      </div>
 
-      <!-- Grid do cliente -->
-      <div class="grid grid-client">
-        <div class="field"><label>Telefone</label><input type="text" placeholder="(00) 0000-0000" /></div>
-        <div class="field"><label>Celular</label><input type="text" placeholder="(00) 00000-0000" /></div>
-        <div class="field"><label>Celular 2</label><input type="text" placeholder="(00) 00000-0000" /></div>
-        <div class="field"><label>Cód</label><input type="text" placeholder="12345" /></div>
+        <button class="add-more" type="button" (click)="addItem()">
+          + Adicionar outro item
+        </button>
+      </section>
 
-        <div class="field span-3"><label>Logradouro</label><input type="text" placeholder="Rua / Avenida" /></div>
-        <div class="field"><label>CEP</label><input type="text" placeholder="00000-000" /></div>
+      <section class="card">
+        <header class="section-head">
+          <h2>Pagamento</h2>
+        </header>
 
-        <div class="field"><label>Num</label><input type="text" placeholder="123" /></div>
-        <div class="field"><label>Bairro</label><input type="text" placeholder="Bairro" /></div>
-        <div class="field"><label>Cidade</label><input type="text" placeholder="Cidade" /></div>
-        <div class="field"><label>UF</label><input type="text" maxlength="2" placeholder="UF" /></div>
-
-        <div class="field"><label>Comp</label><input type="text" placeholder="Apartamento / Bloco" /></div>
-        <div class="field span-2"><label>E-mail</label><input type="email" placeholder="email@cliente.com" /></div>
-
-        <div class="field input-icon">
-          <label>CPF/CNPJ</label>
-          <input type="text" placeholder="000.000.000-00 / 00.000.000/0000-00" />
-          <span class="icon">
-            <svg viewBox="0 0 24 24">
-              <path d="M21 21l-4.3-4.3M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15z"
-                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-            </svg>
-          </span>
-        </div>
-      </div>
-    </section>
-
-    <!-- Bloco 2: Itens do pedido -->
-    <section class="card block-items">
-      <div class="card__header"><h2>Itens do pedido</h2></div>
-
-      <div class="items-table items-table--head">
-        <div>#</div><div>Descrição</div><div>SKU</div><div>Qtd</div>
-        <div>Preço lista</div><div>Desc. (%)</div><div>Preço un.</div><div>Preço total</div><div></div>
-      </div>
-
-      <div class="items-table items-table--row" *ngFor="let item of items; let i = index">
-        <div class="col index">{{ i + 1 }}</div>
-
-        <!-- Cabeçalho mobile -->
-        <div class="row-header mobile-only">
-          <span class="dot">{{ i + 1 }}</span>
-          <span class="title">Item {{ i + 1 }}</span>
-          <button class="icon-btn danger" aria-label="Remover item">
-            <svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m-1 0v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6h10z"
-              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <div class="payment-tools">
+          <label class="field">
+            <span>Condição de pagamento</span>
+            <input type="text" formControlName="paymentCondition" placeholder="Ex.: 3x" />
+          </label>
+          <button class="btn btn-primary" type="button" (click)="generateInstallments()">
+            gerar parcelas
           </button>
         </div>
 
-        <div class="col descr"><div class="input-icon">
-          <input type="text" placeholder="Descrição" /><span class="icon">
-            <svg viewBox="0 0 24 24"><path d="M21 21l-4.3-4.3M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15z"
-              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          </span></div></div>
-        <div class="col"><input type="text" placeholder="Sku" /></div>
-        <div class="col qtd"><input type="number" placeholder="Qtd" /></div>
-        <div class="col"><input type="text" placeholder="Preço lista" /></div>
-        <div class="col"><input type="number" placeholder="Desc (%)" /></div>
-        <div class="col"><input type="text" placeholder="Preço un" /></div>
-        <div class="col"><input type="text" placeholder="Preço total" /></div>
-
-        <div class="col actions">
-          <button class="icon-btn danger" aria-label="Remover item">
-            <svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m-1 0v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6h10z"
-              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          </button>
-        </div>
-      </div>
-
-      <div class="add-more"><a href="#">+ Adicionar outro item</a></div>
-    </section>
-
-    <!-- Bloco 3: Pagamento -->
-    <section class="card block-payment">
-      <div class="card__header"><h2>Pagamento</h2></div>
-
-      <div class="payment-row">
-        <div class="field cond"><label>Condição de pagamento</label><input type="text" placeholder="Ex.: 3x" /></div>
-        <button class="btn btn-primary">gerar parcelas</button>
-      </div>
-
-      <div class="parts-table parts-table--head">
-        <div>#</div><div>Dias</div><div>Data</div><div>Valor</div><div>Forma de pgto</div><div>Observação</div><div></div>
-      </div>
-
-      <div class="parts-table parts-table--row" *ngFor="let p of parcelas; let j = index">
-        <div class="col index">{{ j + 1 }}</div>
-
-        <!-- Cabeçalho mobile -->
-        <div class="row-header mobile-only">
-          <span class="dot">{{ j + 1 }}</span>
-          <span class="title">Parcela {{ j + 1 }}</span>
-          <button class="icon-btn danger" aria-label="Remover parcela">
-            <svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m-1 0v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6h10z"
-              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <div class="installment-list" formArrayName="installments">
+          <article class="installment-card" *ngFor="let parcela of installmentsControls; let j = index" [formGroupName]="j">
+            <header class="item-head">
+              <span class="idx">{{ j + 1 }}</span>
+              <button class="icon-btn danger" type="button" aria-label="Remover parcela" (click)="removeInstallment(j)">
+                <span class="material-symbols-rounded" aria-hidden="true">delete</span>
+              </button>
+            </header>
+            <div class="installment-grid">
+              <label class="field">
+                <span>Dias</span>
+                <input type="number" min="0" formControlName="days" />
+              </label>
+              <label class="field">
+                <span>Data</span>
+                <input type="date" formControlName="date" />
+              </label>
+              <label class="field">
+                <span>Valor</span>
+                <input type="number" step="0.01" min="0" formControlName="amount" />
+              </label>
+              <label class="field">
+                <span>Forma de pgto</span>
+                <select formControlName="method">
+                  <option *ngFor="let metodo of paymentMethods" [ngValue]="metodo">
+                    {{ paymentLabels[metodo] }}
+                  </option>
+                </select>
+              </label>
+              <label class="field span-2">
+                <span>Observação</span>
+                <input type="text" formControlName="note" placeholder="Opcional" />
+              </label>
+            </div>
+          </article>
+          <button class="add-more" type="button" (click)="addInstallment()">
+            + Adicionar parcela
           </button>
         </div>
 
-        <div class="col"><input type="number" placeholder="Dias" /></div>
-        <div class="col"><input type="date" /></div>
-        <div class="col"><input type="text" placeholder="Valor" /></div>
-        <div class="col"><select><option>Dinheiro</option><option>Cartão</option><option>Boleto</option></select></div>
-        <div class="col"><input type="text" placeholder="Observações da parcela..." /></div>
-
-        <div class="col actions">
-          <button class="icon-btn danger" aria-label="Remover parcela">
-            <svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m-1 0v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6h10z"
-              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          </button>
+        <div class="summary">
+          <div class="summary-row">
+            <span>Total do pedido</span>
+            <strong>{{ orderTotal() | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</strong>
+          </div>
         </div>
+      </section>
+
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit" [disabled]="submitting()">
+          {{ submitting() ? 'salvando...' : 'Salvar pedido' }}
+        </button>
       </div>
-    </section>
-  </main>
+
+      <p class="error" *ngIf="error()">{{ error() }}</p>
+      <p class="success" *ngIf="success()">{{ success() }}</p>
+    </form>
+  </div>
 </div>
-
-

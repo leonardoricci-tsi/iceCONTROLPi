@@ -13,11 +13,14 @@
 
     <h1 class="title">CADASTRO</h1>
 
-    <form autocomplete="on" novalidate>
+    <form [formGroup]="form" (ngSubmit)="register()" autocomplete="on" novalidate>
       <!-- Nome completo -->
       <label class="field-label" for="nome">Nome completo</label>
       <div class="input-wrap">
-        <input id="nome" name="name" type="text" placeholder="Digite seu nome" autocomplete="name" required />
+        <input id="nome" type="text" placeholder="Digite seu nome" autocomplete="name" formControlName="name" />
+        <small class="error" *ngIf="form.controls.name.invalid && form.controls.name.touched">
+          Informe um nome com pelo menos 3 caracteres.
+        </small>
         <span class="suffix" aria-hidden="true">
           <svg viewBox="0 0 24 24">
             <circle cx="12" cy="8" r="3" fill="none" stroke="#98a2b3" stroke-width="2"/>
@@ -29,7 +32,10 @@
       <!-- E-mail -->
       <label class="field-label" for="email">E-mail</label>
       <div class="input-wrap">
-        <input id="email" name="email" type="email" placeholder="Digite seu e-mail" autocomplete="email" required />
+        <input id="email" type="email" placeholder="Digite seu e-mail" autocomplete="email" formControlName="email" />
+        <small class="error" *ngIf="form.controls.email.invalid && form.controls.email.touched">
+          Informe um e-mail válido.
+        </small>
         <span class="suffix" aria-hidden="true">
           <svg viewBox="0 0 24 24">
             <path d="M4 8l8 5 8-5" fill="none" stroke="#98a2b3" stroke-width="2" stroke-linecap="round"/>
@@ -41,7 +47,10 @@
       <!-- Senha -->
       <label class="field-label" for="senha">Senha</label>
       <div class="input-wrap">
-        <input id="senha" name="password" type="password" placeholder="Crie uma senha" autocomplete="new-password" required minlength="6" />
+        <input id="senha" type="password" placeholder="Crie uma senha" autocomplete="new-password" formControlName="password" />
+        <small class="error" *ngIf="form.controls.password.invalid && form.controls.password.touched">
+          Senha deve ter ao menos 8 caracteres.
+        </small>
         <span class="suffix" aria-hidden="true">
           <svg viewBox="0 0 24 24">
             <path d="M7 10h10a1 1 0 0 1 1 1v6a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-6a1 1 0 0 1 1-1Z" fill="none" stroke="#98a2b3" stroke-width="2"/>
@@ -53,7 +62,10 @@
       <!-- Confirmar senha -->
       <label class="field-label" for="confirma">Confirmação da senha</label>
       <div class="input-wrap">
-        <input id="confirma" name="confirm" type="password" placeholder="Repita a senha" autocomplete="new-password" required />
+        <input id="confirma" type="password" placeholder="Repita a senha" autocomplete="new-password" formControlName="confirm" />
+        <small class="error" *ngIf="form.controls.confirm.invalid && form.controls.confirm.touched">
+          Confirme a senha.
+        </small>
         <span class="suffix" aria-hidden="true">
           <svg viewBox="0 0 24 24">
             <path d="M7 10h10a1 1 0 0 1 1 1v6a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-6a1 1 0 0 1 1-1Z" fill="none" stroke="#98a2b3" stroke-width="2"/>
@@ -64,12 +76,14 @@
 
       <!-- Termos -->
       <label class="checkbox">
-        <input id="terms" type="checkbox" required />
+        <input id="terms" type="checkbox" formControlName="terms" />
         <span class="txt">Li e aceito os <a class="inline-link" href="#">Termos de Uso</a></span>
       </label>
 
       <!-- Botão -->
-      <button type="submit" class="btn-submit">Cadastrar</button>
+      <button type="submit" class="btn-submit" [disabled]="loading()">
+        {{ loading() ? 'Enviando...' : 'Cadastrar' }}
+      </button>
 
       <!-- Link para login -->
       <p class="register-text">
@@ -78,6 +92,8 @@
       </p>
     </form>
 
+    <p class="error" *ngIf="error()">{{ error() }}</p>
+    <p class="success" *ngIf="success()">{{ success() }}</p>
+
   </div>
 </div>
-

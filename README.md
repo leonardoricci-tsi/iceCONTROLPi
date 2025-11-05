@@ -1,59 +1,70 @@
 # IceControl
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.3.6.
+Aplicacao web para gestao de estoque e pedidos do IceControl, desenvolvida com Angular e orientada a comunicacao com uma API REST. O projeto contempla fluxos de autenticacao, cadastro de clientes e produtos, gerenciamento de categorias e acompanhamento de vendas/pedidos.
 
-## Development server
+## Tecnologias e versoes
 
-To start a local development server, run:
+- Angular 20.3.x (framework principal)
+- Angular CLI 20.3.6 (ferramentas de build e scaffolding)
+- TypeScript 5.9.2
+- RxJS 7.8.x para programacao reativa
+- Karma 6.4 e Jasmine 5.9 para testes unitarios
+- Node.js >= 18.19 (LTS recomendado) e NPM >= 10
 
-```bash
-ng serve
+## Estrutura principal
+
+- `src/main.ts` e `src/app/app.ts`: bootstrap do Angular standalone.
+- `src/app/component/`: componentes de interface (login, registro, produtos, pedidos, clientes, vendas, categorias e sidebar).
+- `src/app/core/`: camada de servicos, modelos tipados e `ApiService` que centraliza requisicoes HTTP.
+- `src/environments/`: configuracoes de ambiente com `apiBaseUrl` para apontar a URL da API.
+- `public/` e `styles.css`: recursos estaticos e estilos globais.
+
+## Funcionalidades em destaque
+
+- Login e registro de usuarios (`/login`, `/register`).
+- Catalogo de produtos com cadastro e formulario de novos itens (`/produtos`, `/produtos/novo`).
+- Categorias, clientes e vendas acessiveis pelos respectivos componentes.
+- Processo de pedidos com carrinho e acompanhamento de status (`/pedido`, `/pedido/carrinho`).
+- Servicos reusaveis para integracao com endpoints REST (`ProductService`, `OrderService`, `CategoryService`, etc.).
+
+## Configuracao de ambiente
+
+Atualize a URL base da API conforme o backend disponivel:
+
+```
+src/environments/environment.ts
+export const environment = {
+  production: false,
+  apiBaseUrl: 'http://localhost:3000/api',
+} as const;
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Para builds produtivos, crie um arquivo `environment.prod.ts` sobrescrevendo `apiBaseUrl` e execute `ng build --configuration production`.
 
-## Code scaffolding
+## Instalacao
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+1. Instale as dependencias:
+   ```bash
+   npm install
+   ```
+2. Inicie o servidor de desenvolvimento:
+   ```bash
+   npm start
+   ```
+3. Acesse `http://localhost:4200/`. Qualquer alteracao no codigo recarrega automaticamente o navegador.
 
-```bash
-ng generate component component-name
-```
+## Scripts NPM disponiveis
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+- `npm start`: executa `ng serve` com recarga automatica.
+- `npm run build`: gera o bundle de producao em `dist/`.
+- `npm run watch`: recompila continuamente para o modo desenvolvimento.
+- `npm test`: executa os testes unitarios com Karma + Jasmine.
 
-```bash
-ng generate --help
-```
+Use `ng generate component nome-do-componente` para criar novos componentes seguindo o padrao do Angular CLI.
 
-## Building
+## Boas praticas e dicas
 
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- Utilize os servicos em `src/app/core/services` para centralizar integracoes com a API.
+- Aproveite a tipagem forte de `src/app/core/models.ts` para manutencao da base de dados.
+- Configure variaveis de ambiente e secrets do backend atravess de `environment*.ts` para separar os contextos de desenvolvimento e producao.
+- Antes de publicar, execute `npm run build` e valide a pasta `dist/` em um servidor estatico similar ao ambiente final.

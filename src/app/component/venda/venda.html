@@ -1,96 +1,76 @@
-<div class="layout" [class.menu-open]="menuOpen()">
-  <div class="scrim" (click)="toggleMenu()" aria-hidden="true"></div>
-
-  <aside class="sidebar" role="navigation" aria-label="Menu lateral" id="app-sidebar">
-    <div class="sidebar__header mobile-only">
-      <span class="brand">Sistema B2B</span>
-      <button class="icon-btn" aria-label="Fechar menu" (click)="toggleMenu()">
-        <span class="material-symbols-rounded notranslate" translate="no">close</span>
-      </button>
-    </div>
-
-    <nav class="sidebar__nav">
-      <a routerLink="/categoria" routerLinkActive="is-active" class="nav__item" title="categoria">
-        <span class="material-symbols-rounded notranslate" translate="no">grid_view</span>
-        <span class="nav__label">categoria</span>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar__brand">Sistema B2B</div>
+    <nav class="sidebar__nav" aria-label="Principal">
+      <a routerLink="/categoria" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" class="nav-item">
+        <span class="icon material-symbols-rounded" aria-hidden="true">grid_view</span>
+        <span>categoria</span>
       </a>
-      <a routerLink="/vendas" routerLinkActive="is-active" class="nav__item" title="vendas">
-        <span class="material-symbols-rounded notranslate" translate="no">description</span>
-        <span class="nav__label">vendas</span>
+      <a routerLink="/venda" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" class="nav-item">
+        <span class="icon material-symbols-rounded" aria-hidden="true">description</span>
+        <span>vendas</span>
       </a>
-      <a routerLink="/clientes" routerLinkActive="is-active" class="nav__item" title="clientes">
-        <span class="material-symbols-rounded notranslate" translate="no">group</span>
-        <span class="nav__label">clientes</span>
+      <a routerLink="/cliente" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" class="nav-item">
+        <span class="icon material-symbols-rounded" aria-hidden="true">group</span>
+        <span>clientes</span>
       </a>
-      <a routerLink="/produtos" routerLinkActive="is-active" class="nav__item" title="produtos">
-        <span class="material-symbols-rounded notranslate" translate="no">inventory_2</span>
-        <span class="nav__label">produtos</span>
+      <a routerLink="/produtos" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" class="nav-item">
+        <span class="icon material-symbols-rounded" aria-hidden="true">inventory_2</span>
+        <span>produtos</span>
       </a>
-      <a routerLink="/pedido" routerLinkActive="is-active" class="nav__item" title="pedido">
-        <span class="material-symbols-rounded notranslate" translate="no">shopping_cart</span>
-        <span class="nav__label">pedido</span>
+      <a routerLink="/pedido" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" class="nav-item">
+        <span class="icon material-symbols-rounded" aria-hidden="true">shopping_cart</span>
+        <span>pedido</span>
       </a>
     </nav>
   </aside>
 
-  <div class="layout__content">
-    <!-- TOPBAR -->
-    <header class="topbar">
-      <div class="topbar__left">
-        <button
-          class="icon-btn"
-          aria-label="Abrir menu"
-          aria-controls="app-sidebar"
-          [attr.aria-expanded]="menuOpen() ? 'true' : 'false'"
-          (click)="toggleMenu()">
-          <span class="material-symbols-rounded notranslate" translate="no">menu</span>
-        </button>
+  <div class="main-area">
+    <div class="page-shell">
+      <header class="page-header">
         <h1>VENDAS</h1>
-      </div>
+        <div class="page-header__actions">
+        <button class="btn-primary" type="button" routerLink="/pedido/carrinho">NOVO PEDIDO</button>
+          <button class="icon-btn" type="button" aria-label="Configurações">
+            <span class="material-symbols-rounded" aria-hidden="true">settings</span>
+          </button>
+          <button class="icon-btn" type="button" aria-label="Perfil">
+            <span class="material-symbols-rounded" aria-hidden="true">person</span>
+          </button>
+        </div>
+      </header>
 
-      <div class="topbar__right">
-        <button class="btn btn-primary">NOVO PEDIDO</button>
-        <button class="icon-btn" aria-label="Configurações">
-          <span class="material-symbols-rounded notranslate" translate="no">settings</span>
-        </button>
-        <button class="icon-btn" aria-label="Perfil">
-          <span class="material-symbols-rounded notranslate" translate="no">person</span>
-        </button>
-      </div>
-    </header>
-
-    <main class="page">
-      <!-- BUSCA + FILTROS (lado a lado como no mock) -->
-      <div class="tools">
-        <div class="search" role="search">
-          <span class="search__icon material-symbols-rounded notranslate" translate="no">search</span>
+      <section class="toolbar">
+        <div class="search-box" role="search">
+          <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 21l-4.35-4.35M10.5 18A7.5 7.5 0 1 1 10.5 3a7.5 7.5 0 0 1 0 15Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
           <input
-            type="text"
-            placeholder="Buscar"
-            aria-label="Buscar pedidos"
+            #searchInput
+            type="search"
+            placeholder="Buscar vendas"
+            aria-label="Buscar vendas"
+            [value]="filtroTexto()"
             (input)="onSearch($event)" />
-          <button class="search__filter icon-btn" aria-label="Filtros">
-            <span class="material-symbols-rounded notranslate" translate="no">tune</span>
+          <button class="clear-btn" type="button" aria-label="Limpar busca" (click)="searchInput.value=''; filtroTexto.set('')">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6l-12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
           </button>
         </div>
 
-        <div class="filters" aria-label="Filtros">
-          <button
-            class="chip chip-filter"
-            [class.is-active]="filtroPeriodo() === 'todos'"
-            (click)="setPeriodo('todos')">todos</button>
-
-          <button
-            class="chip chip-filter chip--primary"
-            [class.is-active]="filtroPeriodo() === '17-27'"
-            (click)="setPeriodo('17-27')">17/09 a 27/09</button>
+        <div class="chips">
+          <button class="chip" type="button" [class.is-active]="filtroPeriodo() === 'todos'" (click)="setPeriodo('todos')">todos</button>
+          <button class="chip" type="button" [class.is-active]="filtroPeriodo() === '17-27'" (click)="setPeriodo('17-27')">17/09 a 27/09</button>
         </div>
-      </div>
+      </section>
 
-      <!-- TABELA -->
       <section class="table-card" aria-label="Lista de vendas">
-        <div class="table-wrap">
-          <table class="orders">
+        <p class="error" *ngIf="error()">{{ error() }}</p>
+        <p class="hint" *ngIf="!loading() && !error() && pedidosFiltrados().length === 0">Nenhuma venda encontrada.</p>
+
+        <div class="table-wrapper" *ngIf="pedidosFiltrados().length > 0 || loading()">
+          <table>
             <thead>
               <tr>
                 <th>Número</th>
@@ -102,37 +82,125 @@
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let p of pedidosFiltrados()">
-                <td data-label="Número">{{ p.numero }}</td>
-                <td data-label="Data">{{ p.data | date:'dd/MM/yyyy' }}</td>
-                <td data-label="Cliente">{{ p.cliente }}</td>
-                <td data-label="Total (R$)">{{ p.total | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</td>
-                <td data-label="Situação">
-                  <span [ngClass]="chipClass(p.status)" class="badge">{{ statusLabel(p.status) }}</span>
-                </td>
-                <td class="row-actions">
-                  <button class="icon-btn" aria-label="Mais opções">
-                    <span class="material-symbols-rounded notranslate" translate="no">more_vert</span>
-                  </button>
-                </td>
-              </tr>
+              <ng-container *ngIf="loading(); else orderRows">
+                <tr class="skeleton-row" *ngFor="let _ of [1,2,3,4]">
+                  <td><div class="skeleton-cell"></div></td>
+                  <td><div class="skeleton-cell"></div></td>
+                  <td><div class="skeleton-cell"></div></td>
+                  <td><div class="skeleton-cell"></div></td>
+                  <td><div class="skeleton-cell"></div></td>
+                  <td><div class="skeleton-cell"></div></td>
+                </tr>
+              </ng-container>
+              <ng-template #orderRows>
+                <tr *ngFor="let pedido of pedidosFiltrados()">
+                  <td>{{ pedido.number }}</td>
+                  <td>{{ pedido.createdAt | date:'dd/MM/yyyy' }}</td>
+                  <td>{{ pedido.customer?.name || '—' }}</td>
+                  <td>{{ pedido.total | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</td>
+                  <td>
+                    <span class="badge" [ngClass]="chipClass(pedido.status)">{{ statusLabel(pedido.status) }}</span>
+                  </td>
+                  <td class="actions">
+                    <button class="icon-btn" type="button" (click)="viewDetails(pedido)" aria-label="Ver detalhes da venda">
+                      <span class="material-symbols-rounded" aria-hidden="true">receipt_long</span>
+                    </button>
+                  </td>
+                </tr>
+              </ng-template>
             </tbody>
           </table>
         </div>
       </section>
-
-      <!-- PAGINAÇÃO -->
-      <nav class="pager" aria-label="Paginação">
-        <button class="pager__btn" aria-label="Primeira página">«</button>
-        <button class="pager__btn" aria-label="Anterior">‹</button>
-        <button class="pager__page is-active">1</button>
-        <button class="pager__page">2</button>
-        <button class="pager__page">3</button>
-        <button class="pager__btn" aria-label="Próxima">›</button>
-        <button class="pager__btn" aria-label="Última página">»</button>
-      </nav>
-    </main>
+    </div>
   </div>
 </div>
 
+<div class="detail-overlay" *ngIf="selectedOrderId()">
+  <button class="detail-overlay__backdrop" type="button" aria-hidden="true" (click)="closeDetails()"></button>
+  <aside class="detail-panel" role="dialog" aria-modal="true" aria-labelledby="order-detail-title">
+    <header class="detail-panel__header">
+      <div>
+        <p class="detail-label">Pedido</p>
+        <h2 class="detail-title" id="order-detail-title">#{{ selectedOrder()?.number || selectedOrderId() }}</h2>
+      </div>
+      <button class="icon-btn ghost" type="button" aria-label="Fechar detalhes" (click)="closeDetails()">
+        <span class="material-symbols-rounded" aria-hidden="true">close</span>
+      </button>
+    </header>
 
+    <section class="detail-content" *ngIf="!detailLoading(); else loadingDetails">
+      <p class="error" *ngIf="detailError()">{{ detailError() }}</p>
+
+      <ng-container *ngIf="selectedOrder() as pedidoDetalhe">
+        <div class="detail-summary">
+          <div class="detail-summary__item">
+            <span class="detail-label">Número</span>
+            <span class="detail-value">#{{ pedidoDetalhe.number || '—' }}</span>
+          </div>
+          <div class="detail-summary__item">
+            <span class="detail-label">Cliente</span>
+            <span class="detail-value">{{ pedidoDetalhe.customer?.name || '—' }}</span>
+          </div>
+          <div class="detail-summary__item">
+            <span class="detail-label">Status</span>
+            <span class="badge" [ngClass]="chipClass(pedidoDetalhe.status)">{{ statusLabel(pedidoDetalhe.status) }}</span>
+          </div>
+          <div class="detail-summary__item">
+            <span class="detail-label">Pagamento</span>
+            <span class="detail-value">{{ paymentMethodLabel(pedidoDetalhe.paymentMethod) }}</span>
+          </div>
+          <div class="detail-summary__item">
+            <span class="detail-label">Data</span>
+            <span class="detail-value">{{ pedidoDetalhe.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+          </div>
+          <div class="detail-summary__item" *ngIf="pedidoDetalhe.dueDate">
+            <span class="detail-label">Vencimento</span>
+            <span class="detail-value">{{ pedidoDetalhe.dueDate | date:'dd/MM/yyyy' }}</span>
+          </div>
+          <div class="detail-summary__item total">
+            <span class="detail-label">Total</span>
+            <span class="detail-total">{{ pedidoDetalhe.total | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</span>
+          </div>
+        </div>
+
+        <section class="detail-items" aria-label="Itens do pedido">
+          <h3>Itens do pedido</h3>
+          <ng-container *ngIf="pedidoDetalhe.items?.length; else noItems">
+            <table>
+              <thead>
+                <tr>
+                  <th>Produto</th>
+                  <th>Quantidade</th>
+                  <th>Preço</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of pedidoDetalhe.items">
+                  <td>
+                    <span class="product-name">{{ item.product?.name || 'Produto removido' }}</span>
+                    <span class="product-meta" *ngIf="item.product?.sku">SKU: {{ item.product?.sku }}</span>
+                  </td>
+                  <td>{{ item.qty }}</td>
+                  <td>{{ item.price | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</td>
+                  <td>{{ item.total | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </ng-container>
+          <ng-template #noItems>
+            <p class="hint">Nenhum item encontrado para este pedido.</p>
+          </ng-template>
+        </section>
+      </ng-container>
+    </section>
+
+    <ng-template #loadingDetails>
+      <div class="detail-loading">
+        <span class="spinner" aria-hidden="true"></span>
+        <p>Carregando detalhes...</p>
+      </div>
+    </ng-template>
+  </aside>
+</div>

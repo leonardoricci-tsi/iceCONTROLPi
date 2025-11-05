@@ -1,0 +1,125 @@
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar__brand">Sistema B2B</div>
+    <nav class="sidebar__nav" aria-label="Principal">
+      <a routerLink="/categoria" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" class="nav-item">
+        <span class="icon material-symbols-rounded" aria-hidden="true">grid_view</span>
+        <span>categoria</span>
+      </a>
+      <a routerLink="/venda" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" class="nav-item">
+        <span class="icon material-symbols-rounded" aria-hidden="true">description</span>
+        <span>vendas</span>
+      </a>
+      <a routerLink="/cliente" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" class="nav-item">
+        <span class="icon material-symbols-rounded" aria-hidden="true">group</span>
+        <span>clientes</span>
+      </a>
+      <a routerLink="/produtos" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" class="nav-item">
+        <span class="icon material-symbols-rounded" aria-hidden="true">inventory_2</span>
+        <span>produtos</span>
+      </a>
+      <a routerLink="/pedido" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" class="nav-item">
+        <span class="icon material-symbols-rounded" aria-hidden="true">shopping_cart</span>
+        <span>pedido</span>
+      </a>
+    </nav>
+  </aside>
+
+  <div class="main-area">
+    <form class="form" [formGroup]="form" (ngSubmit)="submit()">
+      <header class="page-header">
+        <h1>NOVO PRODUTO</h1>
+        <button class="btn btn-primary" type="submit" [disabled]="saving()">
+          {{ saving() ? 'salvando...' : 'SALVAR PRODUTO' }}
+        </button>
+      </header>
+
+      <section class="card image-card">
+        <div class="image-card__header">
+          <h2>Foto do produto</h2>
+          <button
+            *ngIf="hasImage()"
+            class="btn btn-light"
+            type="button"
+            (click)="clearImage()">
+            Remover foto
+          </button>
+        </div>
+
+        <div class="image-upload">
+          <label class="image-dropzone" [class.has-image]="hasImage()">
+            <input
+              #imageInput
+              type="file"
+              accept="image/*"
+              (change)="onImageSelected($event)" />
+            <ng-container *ngIf="hasImage(); else uploadHint">
+              <img [src]="imagePreview() || 'https://i.imgur.com/kG5wHhN.png'" [alt]="imageFile()?.name || 'Pré-visualização do produto'" />
+            </ng-container>
+            <ng-template #uploadHint>
+              <span class="material-symbols-rounded" aria-hidden="true">add_a_photo</span>
+              <p>Arraste uma imagem ou clique para selecionar</p>
+              <small>Formatos suportados: JPG, PNG, GIF. Tamanho máximo recomendado: 5 MB</small>
+            </ng-template>
+          </label>
+
+          <div class="image-meta" *ngIf="hasImage()">
+            <p class="name">{{ imageFile()?.name }}</p>
+            <p class="info">{{ (imageFile()?.size || 0) / 1024 | number:'1.0-1' }} KB</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="grid">
+          <label class="field span-2">
+            <span>Nome *</span>
+            <input type="text" formControlName="name" placeholder="Ex.: Arroz Branco 5kg" />
+          </label>
+          <label class="field">
+            <span>SKU</span>
+            <input type="text" formControlName="sku" placeholder="Código interno" />
+          </label>
+          <label class="field">
+            <span>Unidade</span>
+            <input type="text" formControlName="unit" placeholder="Ex.: cx" />
+          </label>
+
+          <label class="field">
+            <span>Preço *</span>
+            <input type="number" step="0.01" min="0" formControlName="price" />
+          </label>
+          <label class="field">
+            <span>Custo *</span>
+            <input type="number" step="0.01" min="0" formControlName="cost" />
+          </label>
+          <label class="field">
+            <span>Categoria *</span>
+            <select formControlName="categoryId" [disabled]="loading() || categories().length === 0">
+              <option value="">Selecione</option>
+              <option *ngFor="let categoria of categories()" [value]="categoria.id">
+                {{ categoria.name }}
+              </option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Estoque mínimo</span>
+            <input type="number" min="0" formControlName="minStock" />
+          </label>
+          <label class="field">
+            <span>Qtd atual</span>
+            <input type="number" min="0" formControlName="currentQty" />
+          </label>
+          <label class="field checkbox">
+            <input type="checkbox" formControlName="isActive" />
+            <span>Produto ativo</span>
+          </label>
+        </div>
+      </section>
+
+      <p class="error" *ngIf="error()">{{ error() }}</p>
+      <p class="success" *ngIf="success()">{{ success() }}</p>
+    </form>
+  </div>
+</div>

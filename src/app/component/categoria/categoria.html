@@ -1,75 +1,84 @@
-<!-- ===== TOPO (barra superior fixa) ===== -->
-<header class="topbar">
-  <button class="icon-btn" aria-label="Abrir menu">
-    <span class="material-symbols-rounded notranslate" translate="no" aria-hidden="true">menu</span>
-  </button>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar__brand">Sistema B2B</div>
+    <nav class="sidebar__nav" aria-label="Principal">
+      <a routerLink="/categoria" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" class="nav-item">
+        <span class="icon material-symbols-rounded" aria-hidden="true">grid_view</span>
+        <span>categoria</span>
+      </a>
+      <a routerLink="/venda" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" class="nav-item">
+        <span class="icon material-symbols-rounded" aria-hidden="true">description</span>
+        <span>vendas</span>
+      </a>
+      <a routerLink="/cliente" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" class="nav-item">
+        <span class="icon material-symbols-rounded" aria-hidden="true">group</span>
+        <span>clientes</span>
+      </a>
+      <a routerLink="/produtos" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" class="nav-item">
+        <span class="icon material-symbols-rounded" aria-hidden="true">inventory_2</span>
+        <span>produtos</span>
+      </a>
+      <a routerLink="/pedido" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" class="nav-item">
+        <span class="icon material-symbols-rounded" aria-hidden="true">shopping_cart</span>
+        <span>pedido</span>
+      </a>
+    </nav>
+  </aside>
 
-  <h1>CATEGORIA</h1>
+  <main class="main">
+    <header class="page-header">
+      <h1>CATEGORIAS</h1>
+    </header>
 
-  <div class="top-actions">
-    <button class="icon-btn" aria-label="Configurações">
-      <span class="material-symbols-rounded notranslate" translate="no" aria-hidden="true">settings</span>
-    </button>
-    <button class="icon-btn" aria-label="Perfil">
-      <span class="material-symbols-rounded notranslate" translate="no" aria-hidden="true">person</span>
-    </button>
-  </div>
-</header>
+    <section class="card">
+      <form class="category-form" [formGroup]="form" (ngSubmit)="submit()">
+        <label class="field">
+          <span>Nome da categoria</span>
+          <input type="text" formControlName="name" placeholder="Ex.: Sobremesas congeladas" />
+          <small *ngIf="form.controls.name.invalid && form.controls.name.touched">
+            Informe pelo menos 2 caracteres.
+          </small>
+        </label>
 
-<!-- ===== CONTEÚDO PRINCIPAL ===== -->
-<main class="page">
-  <!-- Formulário de criação de categoria -->
-  <section class="form-area">
-    <label for="nomeCategoria">Nome da categoria</label>
-    <input id="nomeCategoria" type="text" placeholder="Digite o nome..." />
+        <button class="btn btn-primary" type="submit" [disabled]="!canSubmit()">
+          {{ saving() ? 'salvando...' : 'Salvar categoria' }}
+        </button>
+      </form>
 
-    <button class="primary-btn">gerar categoria</button>
-  </section>
+      <div class="messages">
+        <p class="error" *ngIf="error()">{{ error() }}</p>
+        <p class="success" *ngIf="!error() && feedback()">{{ feedback() }}</p>
+      </div>
 
-  <!-- Lista de categorias -->
-  <section class="cards">
-    <article class="card">
-      <div class="card-head">
-        <span class="label">Nome da categoria</span>
-        <span class="label">Cód</span>
+      <div class="table-wrapper" *ngIf="categories().length > 0; else emptyState">
+        <table>
+          <thead>
+            <tr>
+              <th>Categoria</th>
+              <th>Cód</th>
+              <th aria-label="Ações"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let categoria of categories(); trackBy: trackById">
+              <td>{{ categoria.name }}</td>
+              <td>{{ categoria.id | slice:0:6 }}</td>
+              <td class="actions">
+                <button
+                  class="icon-btn danger"
+                  type="button"
+                  [disabled]="deleting()[categoria.id]"
+                  (click)="remove(categoria.id)">
+                  <span class="material-symbols-rounded" aria-hidden="true">delete</span>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-      <div class="card-body">
-        <span class="value name">Picolés</span>
-        <span class="value code">1</span>
-      </div>
-    </article>
-
-    <article class="card">
-      <div class="card-head">
-        <span class="label">Nome da categoria</span>
-        <span class="label">Cód</span>
-      </div>
-      <div class="card-body">
-        <span class="value name">Frutas</span>
-        <span class="value code">2</span>
-      </div>
-    </article>
-
-    <article class="card">
-      <div class="card-head">
-        <span class="label">Nome da categoria</span>
-        <span class="label">Cód</span>
-      </div>
-      <div class="card-body">
-        <span class="value name">Leite</span>
-        <span class="value code">3</span>
-      </div>
-    </article>
-
-    <article class="card">
-      <div class="card-head">
-        <span class="label">Nome da categoria</span>
-        <span class="label">Cód</span>
-      </div>
-      <div class="card-body">
-        <span class="value name">Skimo</span>
-        <span class="value code">4</span>
-      </div>
-    </article>
-  </section>
-</main>
+      <ng-template #emptyState>
+        <p class="hint">Nenhuma categoria cadastrada. Informe um nome e clique em “Salvar categoria”.</p>
+      </ng-template>
+    </section>
+  </main>
+</div>

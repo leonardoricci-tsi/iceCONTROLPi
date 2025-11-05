@@ -1,76 +1,127 @@
 <div class="produtos-page">
+  <aside class="sidebar">
+    <div class="sidebar__brand">Sistema B2B</div>
+    <nav class="sidebar__nav" aria-label="Principal">
+      <a routerLink="/categoria" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" class="nav-item">
+        <span class="icon material-symbols-rounded" aria-hidden="true">grid_view</span>
+        <span>categoria</span>
+      </a>
+      <a routerLink="/venda" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" class="nav-item">
+        <span class="icon material-symbols-rounded" aria-hidden="true">description</span>
+        <span>vendas</span>
+      </a>
+      <a routerLink="/cliente" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" class="nav-item">
+        <span class="icon material-symbols-rounded" aria-hidden="true">group</span>
+        <span>clientes</span>
+      </a>
+      <a routerLink="/produtos" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" class="nav-item">
+        <span class="icon material-symbols-rounded" aria-hidden="true">inventory_2</span>
+        <span>produtos</span>
+      </a>
+      <a routerLink="/pedido" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" class="nav-item">
+        <span class="icon material-symbols-rounded" aria-hidden="true">shopping_cart</span>
+        <span>pedido</span>
+      </a>
+    </nav>
+  </aside>
 
-  <!-- ===== HEADER ===== -->
-  <header class="header">
-    <button class="icon-btn" aria-label="Menu">
-      <svg viewBox="0 0 24 24">
-        <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>
-      </svg>
-    </button>
-    <h1>PRODUTOS</h1>
+  <div class="main-area">
+    <div class="page-shell">
+    <header class="page-header">
+      <h1>PRODUTOS</h1>
+      <div class="page-header__actions">
+        <button class="btn-primary" type="button" routerLink="/produtos/novo">NOVO PRODUTO</button>
+        <button class="icon-btn" aria-label="Configurações">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm7.94-2.33 1.43 1.43-2.12 2.12-1.43-1.43a7.95 7.95 0 0 1-2.33 1.35l-.35 1.88h-3.04l-.35-1.88a7.95 7.95 0 0 1-2.33-1.35L6.75 16.7l-2.12-2.12 1.43-1.43a7.95 7.95 0 0 1-1.35-2.33L2.83 9.47V6.43l1.88-.35a7.95 7.95 0 0 1 1.35-2.33L4.63 2.32l2.12-2.12 1.43 1.43a7.95 7.95 0 0 1 2.33-1.35l.35-1.88h3.04l.35 1.88a7.95 7.95 0 0 1 2.33 1.35l1.43-1.43 2.12 2.12-1.43 1.43a7.95 7.95 0 0 1 1.35 2.33l1.88.35v3.04l-1.88.35a7.95 7.95 0 0 1-1.35 2.33Z" />
+          </svg>
+        </button>
+        <button class="icon-btn" aria-label="Perfil">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2" />
+            <path d="M5 20a7 7 0 0 1 14 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </header>
 
-    <div class="header__actions">
-      <button class="icon-btn" aria-label="Configurações">
-        <svg viewBox="0 0 24 24">
-          <path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm7.94-2.33 1.43 1.43-2.12 2.12-1.43-1.43a7.95 7.95 0 0 1-2.33 1.35l-.35 1.88h-3.04l-.35-1.88a7.95 7.95 0 0 1-2.33-1.35L6.75 16.7l-2.12-2.12 1.43-1.43a7.95 7.95 0 0 1-1.35-2.33L2.83 9.47V6.43l1.88-.35a7.95 7.95 0 0 1 1.35-2.33L4.63 2.32l2.12-2.12 1.43 1.43a7.95 7.95 0 0 1 2.33-1.35l.35-1.88h3.04l.35 1.88a7.95 7.95 0 0 1 2.33 1.35l1.43-1.43 2.12 2.12-1.43 1.43a7.95 7.95 0 0 1 1.35 2.33l1.88.35v3.04l-1.88.35a7.95 7.95 0 0 1-1.35 2.33Z"/>
+    <section class="toolbar">
+      <div class="search-box" role="search">
+        <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 21l-4.35-4.35M10.5 18A7.5 7.5 0 1 1 10.5 3a7.5 7.5 0 0 1 0 15Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
         </svg>
-      </button>
-    </div>
-  </header>
+        <input
+          type="search"
+          placeholder="Buscar produtos, código ou categorias..."
+          [formControl]="searchControl"
+          aria-label="Buscar produtos" />
+        <button type="button" class="clear-btn" aria-label="Limpar busca" (click)="searchControl.setValue('')" [disabled]="!searchControl.value">
+          <svg viewBox="0 0 24 24">
+            <path d="M6 6l12 12M18 6l-12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
 
-  <!-- ===== CONTEÚDO ===== -->
-  <main class="content">
-
-    <button class="btn-primary">NOVO PRODUTO</button>
-
-    <!-- BUSCA -->
-    <div class="search-box">
-      <input type="text" placeholder="Buscar produtos, código ou categorias...">
-      <button>
-        <svg viewBox="0 0 24 24">
-          <circle cx="11" cy="11" r="7" fill="none" stroke="#98a2b3" stroke-width="2"/>
-          <path d="M20 20L17 17" stroke="#98a2b3" stroke-width="2" stroke-linecap="round"/>
-        </svg>
-      </button>
-    </div>
-
-    <!-- FILTROS -->
-    <div class="filters">
-      <button class="filters__btn">
-        <svg viewBox="0 0 24 24">
-          <path d="M4 6h16M7 12h10M10 18h4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>
-        </svg>
-      </button>
       <div class="chips">
-        <button class="chip chip--on">ativos</button>
-        <button class="chip">cx</button>
-        <button class="chip">picolé</button>
+        <button class="chip" type="button" [class.is-active]="onlyActive()" (click)="setOnlyActive(true)">ativos</button>
+        <button class="chip" type="button" [class.is-active]="!onlyActive()" (click)="setOnlyActive(false)">todos</button>
+        <button class="chip" type="button" [class.is-active]="selectedCategoryId() === null" (click)="filterByCategory(null)">
+          todas as categorias
+        </button>
+        <button
+          class="chip"
+          type="button"
+          *ngFor="let categoria of categories()"
+          [class.is-active]="selectedCategoryId() === categoria.id"
+          (click)="filterByCategory(categoria.id)">
+          {{ categoria.name }}
+        </button>
       </div>
+    </section>
+
+    <section class="table-card" aria-label="Lista de produtos">
+      <p class="error" *ngIf="error()">{{ error() }}</p>
+      <p class="hint" *ngIf="!loading() && !error() && products().length === 0">
+        Nenhum produto encontrado com os filtros atuais.
+      </p>
+
+      <div class="table-wrapper" *ngIf="products().length > 0 || loading()">
+        <table>
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>Cód (sku)</th>
+              <th>Preço</th>
+              <th>Unidade</th>
+            </tr>
+          </thead>
+          <tbody>
+            <ng-container *ngIf="loading(); else productRows">
+              <tr class="skeleton-row" *ngFor="let _ of [1,2,3,4]">
+                <td><div class="skeleton-cell"></div></td>
+                <td><div class="skeleton-cell"></div></td>
+                <td><div class="skeleton-cell"></div></td>
+                <td><div class="skeleton-cell"></div></td>
+              </tr>
+            </ng-container>
+            <ng-template #productRows>
+              <tr *ngFor="let produto of products(); trackBy: trackById">
+                <td class="col-name">
+                  <img [src]="productImage(produto)" [alt]="produto.name" />
+                  <div>
+                    <span class="name">{{ produto.name }}</span>
+                    <span class="meta">{{ produto.category?.name || 'Sem categoria' }}</span>
+                  </div>
+                </td>
+                <td>{{ produto.sku || '—' }}</td>
+                <td>{{ produto.price | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</td>
+                <td>{{ produto.unit || 'un' }}</td>
+              </tr>
+            </ng-template>
+          </tbody>
+        </table>
+      </div>
+    </section>
     </div>
-
-    <hr class="divider">
-
-    <!-- LISTA DE PRODUTOS -->
-    <div class="prod-list">
-      <div class="prod-card">
-        <img src="https://i.imgur.com/kG5wHhN.png" alt="Produto" class="prod-img">
-        <div class="prod-info">
-          <h3>Lorem ipsum dolor sit amet consectetur...</h3>
-          <p><strong>SKU:</strong> 1235</p>
-          <p><strong>Preço:</strong> R$ 349,90</p>
-          <p><strong>Unidade:</strong> cx</p>
-        </div>
-      </div>
-
-      <div class="prod-card">
-        <img src="https://i.imgur.com/kG5wHhN.png" alt="Produto" class="prod-img">
-        <div class="prod-info">
-          <h3>Lorem ipsum dolor sit amet consectetur...</h3>
-          <p><strong>SKU:</strong> 1235</p>
-          <p><strong>Preço:</strong> R$ 349,90</p>
-          <p><strong>Unidade:</strong> cx</p>
-        </div>
-      </div>
-    </div>
-  </main>
+  </div>
 </div>

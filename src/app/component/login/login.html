@@ -54,8 +54,12 @@
       <a class="forgot" href="#">Esqueci minha senha</a>
 
       <!-- Botão principal (submit) -->
-      <button type="submit" class="btn-enter">ENTRAR</button>
+      <button type="submit" class="btn-enter" [disabled]="loading()">
+        {{ loading() ? 'Validando...' : 'ENTRAR' }}
+      </button>
     </form>
+
+    <p class="error" *ngIf="error()">{{ error() }}</p>
 
     <p class="register-text mt-3">
       Ainda não possui conta?

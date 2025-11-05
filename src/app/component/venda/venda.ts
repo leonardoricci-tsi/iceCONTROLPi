@@ -1,27 +1,16 @@
-import { Component, computed, signal, LOCALE_ID } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal, LOCALE_ID } from '@angular/core';
 import { CommonModule, DatePipe, NgClass, registerLocaleData } from '@angular/common';
+import { RouterModule } from '@angular/router';
 import ptBr from '@angular/common/locales/pt';
 registerLocaleData(ptBr); // registra dados do locale uma única vez
-
-type Status =
-  | 'EM_ABERTO'
-  | 'EM_DIGITACAO'
-  | 'AGUARDANDO'
-  | 'CONCLUIDO'
-  | 'CANCELADO'
-  | 'DEVOLUCAO';
-
-interface Pedido {
-  numero: number;
-  data: string; // formato ISO (2025-08-25)
-  cliente: string;
-  total: number;
-  status: Status;
-}
+import { finalize } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { OrderService } from '../../core/services/order.service';
+import { Order, OrderStatus, PaymentMethod } from '../../core/models';
 
 @Component({
   selector: 'app-venda',
-  imports: [CommonModule, DatePipe, NgClass],
+  imports: [CommonModule, DatePipe, NgClass, RouterModule],
   templateUrl: './venda.html',
   styleUrls: ['./venda.css'],
   providers: [
@@ -31,26 +20,34 @@ interface Pedido {
 export class Venda {
 // controle do menu hambúrguer (mobile)
   menuOpen = signal(false);
+  private readonly orderService = inject(OrderService);
+  private readonly destroyRef = inject(DestroyRef);
 
   // campos de filtro (busca e período)
   filtroTexto = signal('');
   filtroPeriodo = signal<'todos' | '17-27'>('todos');
 
-  // lista mockada de pedidos
-  pedidos = signal<Pedido[]>([
-    { numero: 14695, data: '2025-08-25', cliente: 'Jose Ricardo Flor', total: 1589.99, status: 'EM_ABERTO' },
-    { numero: 14695, data: '2025-08-25', cliente: 'Jose Ricardo Flor', total: 1589.99, status: 'EM_DIGITACAO' },
-    { numero: 14695, data: '2025-08-25', cliente: 'Jose Ricardo Flor', total: 1589.99, status: 'AGUARDANDO' },
-    { numero: 14695, data: '2025-08-25', cliente: 'Jose Ricardo Flor', total: 1589.99, status: 'CONCLUIDO' },
-    { numero: 14695, data: '2025-08-25', cliente: 'Jose Ricardo Flor', total: 1589.99, status: 'CANCELADO' },
-    { numero: 14695, data: '2025-08-25', cliente: 'Jose Ricardo Flor', total: 1589.99, status: 'DEVOLUCAO' },
-  ]);
+  protected readonly loading = signal(false);
+  protected readonly error = signal<string | null>(null);
+
+  // lista de pedidos vindos da API
+  protected readonly pedidos = signal<Order[]>([]);
+
+  // detalhes do pedido selecionado
+  protected readonly selectedOrderId = signal<string | null>(null);
+  protected readonly selectedOrder = signal<Order | null>(null);
+  protected readonly detailLoading = signal(false);
+  protected readonly detailError = signal<string | null>(null);
+
+  constructor() {
+    this.loadOrders();
+  }
 
   // lista filtrada (busca simples)
   pedidosFiltrados = computed(() => {
     const q = this.filtroTexto().toLowerCase().trim();
     return this.pedidos().filter(p =>
-      !q || p.cliente.toLowerCase().includes(q) || String(p.numero).includes(q)
+      !q || p.customer?.name?.toLowerCase().includes(q) || String(p.number).includes(q)
     );
   });
 
@@ -67,25 +64,98 @@ export class Venda {
   }
 
   // classes e labels de status
-  chipClass(s: Status) {
+  chipClass(s: OrderStatus) {
     return {
       badge: true,
-      'badge-open':    s === 'EM_ABERTO',
-      'badge-draft':   s === 'EM_DIGITACAO',
-      'badge-waiting': s === 'AGUARDANDO',
-      'badge-done':    s === 'CONCLUIDO',
-      'badge-cancel':  s === 'CANCELADO',
-      'badge-return':  s === 'DEVOLUCAO',
+      'badge-open':    s === 'OPEN',
+      'badge-draft':   s === 'DRAFT',
+      'badge-done':    s === 'PAID',
+      'badge-cancel':  s === 'CANCELLED',
     };
   }
-  statusLabel(s: Status) {
+  statusLabel(s: OrderStatus) {
     switch (s) {
-      case 'EM_ABERTO':    return 'Em aberto';
-      case 'EM_DIGITACAO': return 'Em digitação';
-      case 'AGUARDANDO':   return 'Aguardando';
-      case 'CONCLUIDO':    return 'Concluído';
-      case 'CANCELADO':    return 'Cancelado';
-      case 'DEVOLUCAO':    return 'Devolução';
+      case 'OPEN':       return 'Em aberto';
+      case 'DRAFT':      return 'Rascunho';
+      case 'PAID':       return 'Pago';
+      case 'CANCELLED':  return 'Cancelado';
     }
+  }
+
+  paymentMethodLabel(method?: PaymentMethod | null) {
+    switch (method) {
+      case 'CASH': return 'Dinheiro';
+      case 'CREDIT_CARD': return 'Cartão de crédito';
+      case 'DEBIT_CARD': return 'Cartão de débito';
+      case 'PIX': return 'PIX';
+      case 'BANK_SLIP': return 'Boleto';
+      default: return 'Não informado';
+    }
+  }
+
+  private loadOrders(): void {
+    this.loading.set(true);
+    this.error.set(null);
+
+    this.orderService
+      .list()
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.loading.set(false))
+      )
+      .subscribe({
+        next: (orders) => {
+          this.pedidos.set(orders);
+          const currentId = this.selectedOrderId();
+          if (currentId) {
+            const match = orders.find((order) => order.id === currentId);
+            if (match) {
+              const existingItems = this.selectedOrder()?.items;
+              this.selectedOrder.set(existingItems?.length ? { ...match, items: existingItems } : match);
+            }
+          }
+        },
+        error: (err) => {
+          console.error('Failed to load orders', err);
+          this.error.set('Não foi possível carregar os pedidos.');
+        },
+      });
+  }
+
+  protected viewDetails(order: Order): void {
+    if (!order?.id) {
+      return;
+    }
+
+    this.selectedOrderId.set(order.id);
+    this.selectedOrder.set(order);
+    this.detailError.set(null);
+
+    const hasItems = Array.isArray(order.items) && order.items.length > 0;
+    if (!hasItems) {
+      this.detailLoading.set(true);
+      this.orderService
+        .findOne(order.id)
+        .pipe(
+          takeUntilDestroyed(this.destroyRef),
+          finalize(() => this.detailLoading.set(false))
+        )
+        .subscribe({
+          next: (detail) => this.selectedOrder.set(detail),
+          error: (err) => {
+            console.error('Failed to load order detail', err);
+            this.detailError.set('Não foi possível carregar os detalhes da venda.');
+          },
+        });
+    } else {
+      this.detailLoading.set(false);
+    }
+  }
+
+  protected closeDetails(): void {
+    this.selectedOrderId.set(null);
+    this.selectedOrder.set(null);
+    this.detailError.set(null);
+    this.detailLoading.set(false);
   }
 }
